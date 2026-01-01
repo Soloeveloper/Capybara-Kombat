@@ -1,0 +1,685 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Капибара Комбат</title>
+    <!-- Fun Font -->
+    <link href="https://fonts.googleapis.com/css2?family=Fredoka+One&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-color: #1e1408;
+            --primary-orange: #ff9f1c;
+            --primary-yellow: #ffbf69;
+            --secondary-brown: #3d2810;
+            --text-color: #ffffff;
+            --font-main: 'Fredoka One', cursive;
+        }
+
+        * {
+            box-sizing: border-box;
+            user-select: none;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body {
+            margin: 0;
+            padding: 0;
+            background: linear-gradient(135deg, #2b1806 0%, #4a2c0d 50%, #2b1806 100%);
+            background-size: 400% 400%;
+            animation: gradientBG 15s ease infinite;
+            color: var(--text-color);
+            font-family: var(--font-main);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            height: 100vh;
+            overflow: hidden;
+            position: relative;
+        }
+
+        @keyframes gradientBG {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+
+        /* --- Fun Background Elements --- */
+        .bg-float {
+            position: absolute;
+            font-size: 2rem;
+            opacity: 0.3;
+            pointer-events: none;
+            z-index: 0;
+            animation: floatUp 10s linear infinite;
+        }
+
+        @keyframes floatUp {
+            0% { transform: translateY(110vh) rotate(0deg); opacity: 0; }
+            20% { opacity: 0.4; }
+            80% { opacity: 0.4; }
+            100% { transform: translateY(-10vh) rotate(360deg); opacity: 0; }
+        }
+
+        /* --- Header & Stats --- */
+        header {
+            width: 100%;
+            padding: 20px;
+            text-align: center;
+            z-index: 10;
+            background: rgba(30, 20, 8, 0.6);
+            backdrop-filter: blur(5px);
+            border-bottom: 2px solid rgba(255, 159, 28, 0.3);
+        }
+
+        .game-title {
+            font-size: 2rem;
+            margin-bottom: 15px;
+            color: var(--primary-orange);
+            text-shadow: 3px 3px 0px #000;
+            letter-spacing: 1px;
+            animation: bounce 2s infinite;
+        }
+
+        @keyframes bounce {
+            0%, 20%, 50%, 80%, 100% {transform: translateY(0);}
+            40% {transform: translateY(-10px);}
+            60% {transform: translateY(-5px);}
+        }
+
+        .stats-container {
+            display: flex;
+            gap: 15px;
+            justify-content: center;
+        }
+
+        .stat-box {
+            background: linear-gradient(to bottom, #4a2c0d, #2b1806);
+            border: 3px solid var(--primary-orange);
+            border-radius: 20px;
+            padding: 15px;
+            width: 140px;
+            box-shadow: 0 8px 0 rgba(0,0,0,0.5);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .stat-box::after {
+            content: '';
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: rgba(255,255,255,0.1);
+            transform: rotate(45deg);
+            pointer-events: none;
+        }
+
+        .stat-label {
+            font-size: 0.9rem;
+            color: #cca089;
+            margin-bottom: 5px;
+            text-transform: uppercase;
+        }
+
+        .stat-value {
+            font-size: 1.6rem;
+            color: var(--primary-yellow);
+            text-shadow: 2px 2px 0 #000;
+        }
+
+        /* --- Game Area --- */
+        main {
+            flex: 1;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            position: relative;
+            width: 100%;
+            z-index: 5;
+        }
+
+        /* Outer Spinner: Spins forever */
+        .spinner-container {
+            position: relative;
+            width: 260px;
+            height: 260px;
+            cursor: pointer;
+            /* Continuous slow spin */
+            animation: spin 10s linear infinite;
+        }
+
+        @keyframes spin {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
+        }
+
+        /* Inner Clicker: Handles the click animation (scale) */
+        .click-zone-inner {
+            width: 100%;
+            height: 100%;
+            border-radius: 50%;
+            transition: transform 0.05s;
+        }
+
+        .click-zone-inner:active {
+            transform: scale(0.9);
+        }
+
+        .capybara-img {
+            width: 100%;
+            height: 100%;
+            border-radius: 50%;
+            object-fit: cover;
+            border: 6px solid var(--primary-yellow);
+            box-shadow: 0 0 50px rgba(255, 159, 28, 0.6), inset 0 0 20px rgba(0,0,0,0.6);
+            pointer-events: none;
+            background-color: #333;
+        }
+
+        /* Floating Text & Confetti */
+        .floating-text {
+            position: absolute;
+            color: var(--primary-yellow);
+            font-size: 1.8rem;
+            font-weight: bold;
+            pointer-events: none;
+            animation: floatUpFade 0.8s ease-out forwards;
+            text-shadow: 2px 2px 0 #000;
+            z-index: 20;
+        }
+
+        .confetti {
+            position: absolute;
+            width: 10px;
+            height: 10px;
+            pointer-events: none;
+            z-index: 15;
+            animation: confettiFall 1s ease-out forwards;
+        }
+
+        @keyframes floatUpFade {
+            0% { transform: translateY(0) scale(0.5); opacity: 1; }
+            50% { transform: translateY(-50px) scale(1.2); opacity: 1; }
+            100% { transform: translateY(-100px) scale(1); opacity: 0; }
+        }
+
+        @keyframes confettiFall {
+            0% { transform: translate(0, 0) rotate(0deg); opacity: 1; }
+            100% { transform: translate(var(--tx), 100px) rotate(720deg); opacity: 0; }
+        }
+
+        /* --- Footer & Buttons --- */
+        footer {
+            padding: 25px;
+            width: 100%;
+            background: linear-gradient(0deg, #1e1408 0%, transparent 100%);
+            display: flex;
+            justify-content: center;
+            gap: 20px;
+            z-index: 10;
+        }
+
+        .btn {
+            background: linear-gradient(to bottom, var(--primary-orange), #e88e1a);
+            color: #3d1f08;
+            border: none;
+            padding: 15px 30px;
+            font-size: 1.2rem;
+            font-weight: bold;
+            border-radius: 50px;
+            cursor: pointer;
+            box-shadow: 0 6px 0 #a35a09, 0 10px 15px rgba(0,0,0,0.4);
+            transition: all 0.1s;
+            text-transform: uppercase;
+            flex: 1;
+            max-width: 200px;
+            font-family: var(--font-main);
+        }
+
+        .btn:active {
+            transform: translateY(6px);
+            box-shadow: 0 0 0 #a35a09;
+        }
+
+        .btn-shop {
+            background: linear-gradient(to bottom, var(--primary-yellow), #e6ac00);
+            box-shadow: 0 6px 0 #b38a00, 0 10px 15px rgba(0,0,0,0.4);
+        }
+
+        /* --- Modals --- */
+        .modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.8);
+            display: flex;
+            justify-content: center;
+            align-items: flex-end;
+            z-index: 100;
+            opacity: 0;
+            visibility: hidden;
+            transition: opacity 0.3s;
+        }
+
+        @media(min-width: 600px) {
+            .modal-overlay { align-items: center; }
+        }
+
+        .modal-overlay.active {
+            opacity: 1;
+            visibility: visible;
+        }
+
+        .modal {
+            background: #2d200f;
+            width: 100%;
+            max-width: 450px;
+            border-top-left-radius: 30px;
+            border-top-right-radius: 30px;
+            padding: 30px;
+            border-top: 5px solid var(--primary-orange);
+            transform: translateY(100%);
+            transition: transform 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+            position: relative;
+        }
+
+        @media(min-width: 600px) {
+            .modal {
+                border-radius: 30px;
+                transform: scale(0.8);
+            }
+        }
+
+        .modal-overlay.active .modal {
+            transform: translateY(0);
+        }
+        @media(min-width: 600px) {
+            .modal-overlay.active .modal { transform: scale(1); }
+        }
+
+        .modal h2 {
+            margin-top: 0;
+            color: var(--primary-orange);
+            font-size: 2rem;
+            text-shadow: 2px 2px 0 #000;
+        }
+
+        .close-modal {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            background: #ff4d4d;
+            color: white;
+            border: none;
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            font-size: 1.5rem;
+            cursor: pointer;
+            box-shadow: 0 4px 0 #a30000;
+        }
+
+        /* Shop Items */
+        .shop-item {
+            background: #4a2c0d;
+            border-radius: 20px;
+            padding: 15px;
+            margin-bottom: 15px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border: 2px solid #664418;
+        }
+
+        .shop-btn {
+            background: var(--primary-orange);
+            border: none;
+            padding: 10px 20px;
+            border-radius: 15px;
+            font-weight: bold;
+            color: #3d1f08;
+            font-size: 1rem;
+            cursor: pointer;
+            box-shadow: 0 4px 0 #a35a09;
+        }
+        .shop-btn:active { transform: translateY(4px); box-shadow: none; }
+        .shop-btn:disabled { background: #777; color: #aaa; cursor: not-allowed; box-shadow: none; }
+
+        /* Input Styling */
+        input[type="number"] {
+            width: 100%;
+            padding: 15px;
+            font-size: 1.5rem;
+            border-radius: 15px;
+            border: 3px solid #664418;
+            background: #1e1408;
+            color: white;
+            font-family: var(--font-main);
+            text-align: center;
+            outline: none;
+        }
+        input[type="number"]:focus {
+            border-color: var(--primary-orange);
+        }
+
+        /* Toast */
+        .toast {
+            position: fixed;
+            top: 20px;
+            left: 50%;
+            transform: translateX(-50%) translateY(-150%);
+            background: #fff;
+            color: #000;
+            padding: 15px 30px;
+            border-radius: 50px;
+            font-weight: bold;
+            box-shadow: 0 10px 20px rgba(0,0,0,0.3);
+            z-index: 200;
+            transition: transform 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            font-size: 1.2rem;
+            border: 4px solid var(--primary-orange);
+        }
+        .toast.show { transform: translateX(-50%) translateY(0); }
+
+    </style>
+</head>
+<body>
+
+    <!-- Background Decoration (Populated by JS) -->
+    <div id="bg-container"></div>
+
+    <header>
+        <div class="game-title">Капибара Комбат</div>
+        <div class="stats-container">
+            <div class="stat-box">
+                <div class="stat-label">Банк</div>
+                <div class="stat-value" id="bank-balance">11.50 PLN</div>
+            </div>
+            <div class="stat-box">
+                <div class="stat-label">Кошелёк</div>
+                <div class="stat-value" id="user-balance">0.00 PLN</div>
+            </div>
+        </div>
+    </header>
+
+    <main>
+        <!-- Outer Spinner: Spins Forever -->
+        <div class="spinner-container">
+            <!-- Inner Clicker: Handles the visual click -->
+            <div class="click-zone-inner" id="click-zone">
+                <img src="capybara.jpeg" alt="Капибара" class="capybara-img">
+            </div>
+        </div>
+    </main>
+
+    <footer>
+        <button class="btn btn-shop" id="open-shop-btn">🛒 Магазин</button>
+        <button class="btn" id="open-withdraw-btn">💸 Вывести</button>
+    </footer>
+
+    <!-- Shop Modal -->
+    <div class="modal-overlay" id="shop-modal">
+        <div class="modal">
+            <button class="close-modal" onclick="closeModal('shop-modal')">&times;</button>
+            <h2>🛒 Магазин</h2>
+            
+            <div class="shop-item">
+                <div>
+                    <div style="font-size:1.2rem; color:#ffbf69;">Супер Клик</div>
+                    <div style="font-size:0.9rem;">Дает x2 больше за клик</div>
+                    <div style="color:var(--primary-orange); font-weight:bold;">Цена: <span id="click-cost">5.00</span> PLN</div>
+                </div>
+                <button class="shop-btn" id="buy-click-btn">Купить</button>
+            </div>
+
+            <div class="shop-item">
+                <div>
+                    <div style="font-size:1.2rem; color:#ffbf69;">Робот-Помощник</div>
+                    <div style="font-size:0.9rem;">+1.00 PLN каждую секунду</div>
+                    <div style="color:var(--primary-orange); font-weight:bold;">Цена: <span id="auto-cost">10.00</span> PLN</div>
+                </div>
+                <button class="shop-btn" id="buy-auto-btn">Купить</button>
+            </div>
+
+        </div>
+    </div>
+
+    <!-- Withdraw Modal -->
+    <div class="modal-overlay" id="withdraw-modal">
+        <div class="modal">
+            <button class="close-modal" onclick="closeModal('withdraw-modal')">&times;</button>
+            <h2>💸 Вывести</h2>
+            <p style="text-align:center; color:#cca089;">Сколько отправить в банк?</p>
+            <div style="margin: 20px 0;">
+                <input type="number" id="withdraw-amount" placeholder="0.00">
+            </div>
+            <button class="btn" id="confirm-withdraw" style="width:100%;">ОТПРАВИТЬ</button>
+        </div>
+    </div>
+
+    <!-- Toast -->
+    <div class="toast" id="toast">Сообщение</div>
+
+    <script>
+        // --- Конфигурация ---
+        const CONFIG = {
+            baseClickValue: 0.01, // Fun and fast for kids!
+            bankStart: 11.50,
+            webhookUrl: "https://ptb.discord.com/api/webhooks/1452398390909599918/qVBnKDA7iOXq6yTWCVUtcS2k2rcnpDUDJq86lJ2VLIBFUDPjxrTERQZSET429ChMnCwV"
+        };
+
+        // --- Состояние ---
+        let state = {
+            wallet: 0.00,
+            bank: CONFIG.bankStart,
+            clickPower: CONFIG.baseClickValue,
+            autoIncome: 0.00,
+            clickCost: 5.00, // Cheap
+            autoCost: 10.00 // Cheap
+        };
+
+        // --- DOM ---
+        const elBank = document.getElementById('bank-balance');
+        const elWallet = document.getElementById('user-balance');
+        const elClickZone = document.getElementById('click-zone');
+        const elBgContainer = document.getElementById('bg-container');
+
+        // --- Инициализация ---
+        function init() {
+            loadState();
+            createBackground();
+            render();
+
+            // Auto Clicker Loop
+            setInterval(() => {
+                if (state.autoIncome > 0) {
+                    state.wallet += state.autoIncome;
+                    saveState();
+                    render();
+                }
+            }, 1000);
+
+            // Events
+            elClickZone.addEventListener('mousedown', handleTap);
+            elClickZone.addEventListener('touchstart', (e) => {
+                e.preventDefault(); 
+                handleTap(e);
+            });
+
+            document.getElementById('open-shop-btn').addEventListener('click', () => openModal('shop-modal'));
+            document.getElementById('open-withdraw-btn').addEventListener('click', () => openModal('withdraw-modal'));
+            document.getElementById('buy-click-btn').addEventListener('click', buyClickUpgrade);
+            document.getElementById('buy-auto-btn').addEventListener('click', buyAutoUpgrade);
+            document.getElementById('confirm-withdraw').addEventListener('click', handleWithdraw);
+        }
+
+        // --- Геймплей ---
+
+        function handleTap(e) {
+            // Add money
+            state.wallet += state.clickPower;
+            saveState();
+            render();
+
+            // Visuals
+            const x = e.clientX || (e.touches && e.touches[0].clientX) || window.innerWidth/2;
+            const y = e.clientY || (e.touches && e.touches[0].clientY) || window.innerHeight/2;
+
+            showFloatingText(x, y, `+${state.clickPower.toFixed(2)}`);
+            createConfetti(x, y);
+            
+            // Note: Spin animation is handled by CSS on the parent .spinner-container
+            // The scale animation is handled by CSS :active on .click-zone-inner
+            // So we don't need complex JS animation classes here!
+        }
+
+        function buyClickUpgrade() {
+            if (state.wallet >= state.clickCost) {
+                state.wallet -= state.clickCost;
+                state.clickPower *= 2;
+                state.clickCost = Math.ceil(state.clickCost * 2); // Increases price slightly
+                saveState();
+                render();
+                showToast("Клик стал мощнее! 💪");
+            } else {
+                showToast("Мало денег! 😢");
+            }
+        }
+
+        function buyAutoUpgrade() {
+            if (state.wallet >= state.autoCost) {
+                state.wallet -= state.autoCost;
+                state.autoIncome += 0.01;
+                state.autoCost = Math.ceil(state.autoCost * 1.5);
+                saveState();
+                render();
+                showToast("Робот работает! 🤖");
+            } else {
+                showToast("Мало денег! 😢");
+            }
+        }
+
+        function handleWithdraw() {
+            const input = document.getElementById('withdraw-amount');
+            const amount = parseFloat(input.value);
+
+            if (!amount || amount <= 0) {
+                showToast("Введи число! 🤔");
+                return;
+            }
+            if (amount > state.wallet) {
+                showToast("Нет столько денег! 😭");
+                return;
+            }
+            if (amount > state.bank) {
+                showToast("В банке нет места! (Осталось: " + state.bank.toFixed(2) + ")");
+                return;
+            }
+
+            // Success
+            state.wallet = 0;
+            state.bank -= amount;
+            
+            sendWebhook(amount);
+            saveState();
+            render();
+            closeModal('withdraw-modal');
+            input.value = "";
+            showToast(`Отправлено ${amount.toFixed(2)}! 🎉`);
+        }
+
+        async function sendWebhook(amount) {
+            // Simplified webhook
+            try {
+                await fetch(CONFIG.webhookUrl, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        content: `🧡 **Вывод средств: ${amount.toFixed(2)} PLN** \nОсталось в банке: ${state.bank.toFixed(2)} PLN`
+                    })
+                });
+            } catch(e) { console.log(e); }
+        }
+
+        // --- UI Helper ---
+
+        function render() {
+            elWallet.textContent = `${state.wallet.toFixed(2)} PLN`;
+            elBank.textContent = `${state.bank.toFixed(2)} PLN`;
+            
+            document.getElementById('click-cost').textContent = state.clickCost.toFixed(2);
+            document.getElementById('auto-cost').textContent = state.autoCost.toFixed(2);
+            
+            const btns = document.querySelectorAll('.shop-btn');
+            btns[0].disabled = state.wallet < state.clickCost;
+            btns[1].disabled = state.wallet < state.autoCost;
+        }
+
+        function showToast(msg) {
+            const t = document.getElementById('toast');
+            t.textContent = msg;
+            t.classList.add('show');
+            setTimeout(() => t.classList.remove('show'), 2000);
+        }
+
+        window.closeModal = (id) => document.getElementById(id).classList.remove('active');
+        window.openModal = (id) => document.getElementById(id).classList.add('active');
+
+        function saveState() {
+            localStorage.setItem('capy_kombat_v3', JSON.stringify(state));
+        }
+
+        function loadState() {
+            const saved = localStorage.getItem('capy_kombat_v3');
+            if (saved) state = { ...state, ...JSON.parse(saved) };
+        }
+
+        // --- Visual Effects ---
+
+        function createBackground() {
+            const emojis = ['🍊', '🍃', '✨', '💰', '💎'];
+            for(let i=0; i<15; i++) {
+                const el = document.createElement('div');
+                el.classList.add('bg-float');
+                el.textContent = emojis[Math.floor(Math.random() * emojis.length)];
+                el.style.left = Math.random() * 100 + 'vw';
+                el.style.animationDuration = (Math.random() * 10 + 10) + 's';
+                el.style.fontSize = (Math.random() * 1.5 + 1) + 'rem';
+                elBgContainer.appendChild(el);
+            }
+        }
+
+        function showFloatingText(x, y, text) {
+            const el = document.createElement('div');
+            el.className = 'floating-text';
+            el.textContent = text;
+            el.style.left = x + 'px';
+            el.style.top = y + 'px';
+            document.body.appendChild(el);
+            setTimeout(() => el.remove(), 800);
+        }
+
+        function createConfetti(x, y) {
+            const colors = ['#ff9f1c', '#ffbf69', '#ffffff', '#2ec4b6'];
+            for(let i=0; i<8; i++) {
+                const el = document.createElement('div');
+                el.className = 'confetti';
+                el.style.backgroundColor = colors[Math.floor(Math.random()*colors.length)];
+                el.style.left = x + 'px';
+                el.style.top = y + 'px';
+                const tx = (Math.random() - 0.5) * 200;
+                el.style.setProperty('--tx', `${tx}px`);
+                document.body.appendChild(el);
+                setTimeout(() => el.remove(), 1000);
+            }
+        }
+
+        init();
+
+    </script>
+</body>
+</html>
